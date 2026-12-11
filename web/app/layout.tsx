@@ -17,8 +17,19 @@ export const metadata: Metadata = {
   title: { default: "Biodata Simulator: synthetic biosignals and patients", template: "%s · Biodata Simulator" },
   description: DESCRIPTION,
   keywords: ["synthetic health data", "ECG simulator", "biosignals", "FHIR", "HL7", "synthetic patients", "healthcare AI"],
-  openGraph: { title: "Biodata Simulator", description: DESCRIPTION, type: "website", siteName: "Biodata Simulator" },
-  twitter: { card: "summary_large_image", title: "Biodata Simulator", description: DESCRIPTION },
+  openGraph: {
+    title: "Biodata Simulator",
+    description: DESCRIPTION,
+    type: "website",
+    siteName: "Biodata Simulator",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Biodata Simulator — Realistic synthetic biosignals and patients" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Biodata Simulator",
+    description: DESCRIPTION,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Biodata Simulator — Realistic synthetic biosignals and patients" }],
+  },
   alternates: { canonical: "/" },
 };
 
