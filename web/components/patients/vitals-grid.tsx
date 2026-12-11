@@ -1,6 +1,7 @@
 import { Tooltip } from "@/components/ui/tooltip";
 import { MetricTile } from "@/components/ui/metric-tile";
 import { normalRange, type Patient } from "@/lib/engine";
+import { rangeBarGeometry } from "@/lib/range-bar";
 import { fmt } from "@/lib/utils";
 
 const LABELS: Record<string, string> = {
@@ -17,14 +18,33 @@ export function VitalsGrid({ patient }: { patient: Patient }) {
       {Object.entries(patient.vitals).map(([name, v]) => {
         const r = normalRange(name, patient.demographics);
         const flag = r ? (v.value > r.high ? "High" : v.value < r.low ? "Low" : null) : null;
+        const geom = r ? rangeBarGeometry(v.value, r.low, r.high) : null;
         const tile = (
-          <MetricTile
-            label={labelize(name)}
-            value={fmt(v.value, 1)}
-            unit={UNITS[v.unit] ?? v.unit}
-            tone={flag ? "warning" : "default"}
-            hint={flag ? `${flag} (normal ${fmt(r!.low, 0)}–${fmt(r!.high, 0)})` : r ? `Normal ${fmt(r.low, 0)}–${fmt(r.high, 0)}` : undefined}
-          />
+          <div>
+            <MetricTile
+              label={labelize(name)}
+              value={fmt(v.value, 1)}
+              unit={UNITS[v.unit] ?? v.unit}
+              tone={flag ? "warning" : "default"}
+              hint={flag ? `${flag} (normal ${fmt(r!.low, 0)}–${fmt(r!.high, 0)})` : r ? `Normal ${fmt(r.low, 0)}–${fmt(r.high, 0)}` : undefined}
+            />
+            {geom && (
+              <div className="relative mt-1.5 h-2.5 w-full rounded-full bg-border/50" aria-hidden="true">
+                <div
+                  className="absolute top-0 h-full rounded-full bg-primary/25"
+                  style={{ left: `${geom.bandLeftPct}%`, width: `${geom.bandWidthPct}%` }}
+                />
+                <span
+                  className={
+                    geom.status === "normal"
+                      ? "absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
+                      : "absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-bg bg-warning"
+                  }
+                  style={{ left: `${geom.markerPct}%` }}
+                />
+              </div>
+            )}
+          </div>
         );
         return <Tooltip key={name} content={`LOINC ${v.loinc}`}><div tabIndex={0} className="rounded-md">{tile}</div></Tooltip>;
       })}
